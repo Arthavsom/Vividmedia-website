@@ -1,0 +1,6 @@
+{
+  "name": "Vivid Media",
+  "description": "High-end digital agency web application featuring modern design, interactive services, case studies, and client showcase.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
