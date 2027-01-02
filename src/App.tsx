@@ -34,6 +34,7 @@ export default function App() {
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [modalTitle, setModalTitle] = useState('');
   const [isCartOpen, setIsCartOpen] = useState(false);
+  const [selectedCartPackage, setSelectedCartPackage] = useState('Standard - ₹40,000');
   const [isSearchOpen, setIsSearchOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
   const initialContactForm = {
@@ -1247,50 +1248,67 @@ export default function App() {
 
 
       {/* ================= SHOPPING BAG / PACKAGE CART DRAWER ================= */}
-      {isCartOpen && (
-        <div className="fixed inset-0 z-50 bg-neutral-950/70 backdrop-blur-md flex justify-end animate-in fade-in duration-200">
-          <div className="bg-[#fbf8f5] border-l border-neutral-300 w-full max-w-md h-full p-8 flex flex-col justify-between shadow-2xl backdrop-blur-3xl">
-            <div className="space-y-6">
-              <div className="flex items-center justify-between">
-                <h3 className="text-xl font-semibold tracking-[-0.02em] text-neutral-900 font-display">Selected Packages</h3>
-                <button onClick={() => setIsCartOpen(false)} className="p-2 rounded-full bg-neutral-200 text-neutral-700 hover:text-neutral-950">
-                  <X className="w-5 h-5" />
+      {isCartOpen && (() => {
+        const cartPackages = [
+          { id: 'Basic - ₹15,000', name: 'Basic Package', term: '1 month · ₹15,000', price: '₹15,000' },
+          { id: 'Standard - ₹40,000', name: 'Standard Campaign', term: '2 months · ₹40,000', price: '₹40,000' },
+          { id: 'Premium - ₹60,000', name: 'Premium Launch with PR', term: '3 months · ₹60,000', price: '₹60,000' },
+        ];
+        const activePkg = cartPackages.find((p) => p.id === selectedCartPackage) || cartPackages[1];
+        return (
+          <div className="fixed inset-0 z-50 bg-neutral-950/70 backdrop-blur-md flex justify-end animate-in fade-in duration-200">
+            <div className="bg-[#fbf8f5] border-l border-neutral-300 w-full max-w-md h-full p-8 flex flex-col justify-between shadow-2xl backdrop-blur-3xl">
+              <div className="space-y-6">
+                <div className="flex items-center justify-between">
+                  <h3 className="text-xl font-semibold tracking-[-0.02em] text-neutral-900 font-display">Selected Packages</h3>
+                  <button onClick={() => setIsCartOpen(false)} className="p-2 rounded-full bg-neutral-200 text-neutral-700 hover:text-neutral-950">
+                    <X className="w-5 h-5" />
+                  </button>
+                </div>
+
+                <div className="space-y-3">
+                  {cartPackages.map((pkg) => {
+                    const isSelected = pkg.id === activePkg.id;
+                    return (
+                      <button
+                        key={pkg.id}
+                        type="button"
+                        onClick={() => setSelectedCartPackage(pkg.id)}
+                        className={`w-full text-left p-5 rounded-2xl border flex justify-between items-center shadow-sm transition-all ${
+                          isSelected
+                            ? 'bg-amber-50/80 border-amber-700 ring-1 ring-amber-700/30'
+                            : 'bg-white border-neutral-300 hover:border-amber-600/50'
+                        }`}
+                      >
+                        <div>
+                          <h4 className="text-sm font-semibold tracking-[-0.02em] text-neutral-900 font-display">{pkg.name}</h4>
+                          <p className="text-xs font-sans tabular-nums text-neutral-500">{pkg.term}</p>
+                        </div>
+                        <span className={`text-xs font-sans font-semibold ${isSelected ? 'text-amber-700' : 'text-neutral-500'}`}>
+                          {isSelected ? 'Selected' : 'Select'}
+                        </span>
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+
+              <div className="border-t border-neutral-300 pt-6 space-y-4">
+                <div className="flex justify-between text-sm font-sans font-semibold text-neutral-900">
+                  <span>{activePkg.name} Fee</span>
+                  <span className="tabular-nums">{activePkg.price}</span>
+                </div>
+                <button 
+                  onClick={() => { setIsCartOpen(false); openActionModal(`Proceed with ${activePkg.name}`, activePkg.id); }}
+                  className="w-full py-4 rounded-full bg-gradient-to-r from-amber-700 to-orange-600 text-white font-bold text-xs tracking-wider uppercase shadow-xl"
+                >
+                  PROCEED TO LAUNCH BRIEF
                 </button>
               </div>
-
-              <div className="space-y-4">
-                <div className="p-5 rounded-2xl bg-white border border-neutral-300 flex justify-between items-center shadow-sm">
-                  <div>
-                    <h4 className="text-sm font-semibold tracking-[-0.02em] text-neutral-900 font-display">Standard Campaign</h4>
-                    <p className="text-xs font-sans tabular-nums text-neutral-500">2 months · ₹40,000</p>
-                  </div>
-                  <span className="text-xs font-sans font-semibold text-amber-700">Selected</span>
-                </div>
-                <div className="p-5 rounded-2xl bg-white border border-neutral-300 flex justify-between items-center shadow-sm">
-                  <div>
-                    <h4 className="text-sm font-semibold tracking-[-0.02em] text-neutral-900 font-display">Premium Launch with PR</h4>
-                    <p className="text-xs font-sans tabular-nums text-neutral-500">3 months · ₹60,000</p>
-                  </div>
-                  <span className="text-xs font-sans font-semibold text-amber-700">Available</span>
-                </div>
-              </div>
-            </div>
-
-            <div className="border-t border-neutral-300 pt-6 space-y-4">
-              <div className="flex justify-between text-sm font-sans font-semibold text-neutral-900">
-                <span>Standard Package Fee</span>
-                <span className="tabular-nums">₹40,000</span>
-              </div>
-              <button 
-                onClick={() => { setIsCartOpen(false); openActionModal("Proceed with Standard Package", "Standard - ₹40,000"); }}
-                className="w-full py-4 rounded-full bg-gradient-to-r from-amber-700 to-orange-600 text-white font-bold text-xs tracking-wider uppercase shadow-xl"
-              >
-                PROCEED TO LAUNCH BRIEF
-              </button>
             </div>
           </div>
-        </div>
-      )}
+        );
+      })()}
 
 
       {/* ================= SEARCH DRAWER ================= */}
