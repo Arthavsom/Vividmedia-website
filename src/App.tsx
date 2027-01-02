@@ -36,7 +36,20 @@ export default function App() {
   const [isCartOpen, setIsCartOpen] = useState(false);
   const [isSearchOpen, setIsSearchOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
-  const [contactForm, setContactForm] = useState({ name: '', email: '', message: '', package: '' });
+  const initialContactForm = {
+    name: '',
+    phone: '',
+    email: '',
+    companyName: '',
+    websiteOrSocial: '',
+    industry: '',
+    serviceInterest: '',
+    budgetRange: '',
+    targetLaunchDate: '',
+    message: '',
+    package: '',
+  };
+  const [contactForm, setContactForm] = useState(initialContactForm);
   const [formSubmitted, setFormSubmitted] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState<string | null>(null);
@@ -47,7 +60,11 @@ export default function App() {
 
   const openActionModal = (title: string, pkgName = '') => {
     setModalTitle(title);
-    setContactForm(prev => ({ ...prev, package: pkgName }));
+    setContactForm(prev => ({
+      ...prev,
+      package: pkgName,
+      budgetRange: pkgName || prev.budgetRange,
+    }));
     setIsModalOpen(true);
     setFormSubmitted(false);
     setSubmitError(null);
@@ -62,7 +79,14 @@ export default function App() {
 
     const { error } = await supabase.from('inquiries').insert({
       name: contactForm.name.trim(),
+      phone: contactForm.phone.trim() || null,
       contact: contactForm.email.trim(),
+      company_name: contactForm.companyName.trim() || null,
+      website_or_social: contactForm.websiteOrSocial.trim() || null,
+      industry: contactForm.industry || null,
+      service_interest: contactForm.serviceInterest || null,
+      budget_range: contactForm.budgetRange || null,
+      target_launch_date: contactForm.targetLaunchDate || null,
       message: contactForm.message.trim(),
       package: contactForm.package || null,
       inquiry_type: modalTitle || 'Launch Brief Consultation',
@@ -78,7 +102,7 @@ export default function App() {
     setFormSubmitted(true);
     setTimeout(() => {
       setIsModalOpen(false);
-      setContactForm({ name: '', email: '', message: '', package: '' });
+      setContactForm(initialContactForm);
     }, 2500);
   };
 
@@ -1045,7 +1069,7 @@ export default function App() {
       {/* ================= INTERACTIVE MODAL ================= */}
       {isModalOpen && (
         <div className="fixed inset-0 z-50 bg-neutral-950/70 backdrop-blur-md flex items-center justify-center p-4 animate-in fade-in duration-200">
-          <div className="bg-[#fbf8f5] border border-neutral-300 rounded-[2.5rem] p-8 max-w-md w-full shadow-2xl relative space-y-6 backdrop-blur-3xl">
+          <div className="bg-[#fbf8f5] border border-neutral-300 rounded-[2.5rem] p-6 sm:p-8 max-w-xl w-full max-h-[90vh] overflow-y-auto shadow-2xl relative space-y-5 backdrop-blur-3xl">
             <button 
               onClick={() => setIsModalOpen(false)}
               className="absolute top-6 right-6 p-2 rounded-full bg-neutral-200 text-neutral-700 hover:text-neutral-950"
@@ -1053,11 +1077,11 @@ export default function App() {
               <X className="w-4 h-4" />
             </button>
 
-            <div>
+            <div className="pr-8">
               <span className="text-[10px] font-sans font-bold uppercase tracking-widest text-amber-700">Vivid Media Launch Brief</span>
               <h3 className="text-2xl font-semibold tracking-[-0.02em] text-neutral-900 font-display mt-1">{modalTitle}</h3>
               <p className="text-xs font-sans text-neutral-600 mt-2 leading-relaxed">
-                {contactForm.package ? `Selected Package: ${contactForm.package}` : "Reply with your brand link, audience, and preferred launch date."}
+                {contactForm.package ? `Selected Package: ${contactForm.package}` : "Share your contact and business details so we can tailor a launch plan for you."}
               </p>
             </div>
 
@@ -1069,37 +1093,140 @@ export default function App() {
               </div>
             ) : (
               <form onSubmit={handleFormSubmit} className="space-y-4">
-                <div>
-                  <label className="block text-xs font-medium text-neutral-700 mb-1.5">Your Name / Brand</label>
-                  <input 
-                    type="text" 
-                    required
-                    value={contactForm.name}
-                    onChange={(e) => setContactForm({ ...contactForm, name: e.target.value })}
-                    placeholder="e.g. After Six Café" 
-                    className="w-full bg-white border border-neutral-300 px-4 py-3.5 rounded-2xl text-sm text-neutral-900 placeholder-neutral-400 focus:outline-none focus:border-amber-700 shadow-sm"
-                  />
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <div>
+                    <label className="block text-xs font-medium text-neutral-700 mb-1.5">Full Name *</label>
+                    <input 
+                      type="text" 
+                      required
+                      value={contactForm.name}
+                      onChange={(e) => setContactForm({ ...contactForm, name: e.target.value })}
+                      placeholder="e.g. Aarav Sharma" 
+                      className="w-full bg-white border border-neutral-300 px-4 py-3 rounded-2xl text-sm text-neutral-900 placeholder-neutral-400 focus:outline-none focus:border-amber-700 shadow-sm"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-xs font-medium text-neutral-700 mb-1.5">Phone / WhatsApp Number *</label>
+                    <input 
+                      type="tel" 
+                      required
+                      value={contactForm.phone}
+                      onChange={(e) => setContactForm({ ...contactForm, phone: e.target.value })}
+                      placeholder="e.g. +91 98765 43210" 
+                      className="w-full bg-white border border-neutral-300 px-4 py-3 rounded-2xl text-sm tabular-nums text-neutral-900 placeholder-neutral-400 focus:outline-none focus:border-amber-700 shadow-sm"
+                    />
+                  </div>
                 </div>
-                <div>
-                  <label className="block text-xs font-medium text-neutral-700 mb-1.5">Email Address / Brand Link</label>
-                  <input 
-                    type="text" 
-                    required
-                    value={contactForm.email}
-                    onChange={(e) => setContactForm({ ...contactForm, email: e.target.value })}
-                    placeholder="vividmedia06@gmail.com or website URL" 
-                    className="w-full bg-white border border-neutral-300 px-4 py-3.5 rounded-2xl text-sm text-neutral-900 placeholder-neutral-400 focus:outline-none focus:border-amber-700 shadow-sm"
-                  />
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <div>
+                    <label className="block text-xs font-medium text-neutral-700 mb-1.5">Email Address *</label>
+                    <input 
+                      type="email" 
+                      required
+                      value={contactForm.email}
+                      onChange={(e) => setContactForm({ ...contactForm, email: e.target.value })}
+                      placeholder="you@yourbrand.com" 
+                      className="w-full bg-white border border-neutral-300 px-4 py-3 rounded-2xl text-sm text-neutral-900 placeholder-neutral-400 focus:outline-none focus:border-amber-700 shadow-sm"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-xs font-medium text-neutral-700 mb-1.5">Business / Brand Name *</label>
+                    <input 
+                      type="text" 
+                      required
+                      value={contactForm.companyName}
+                      onChange={(e) => setContactForm({ ...contactForm, companyName: e.target.value })}
+                      placeholder="e.g. After Six Café" 
+                      className="w-full bg-white border border-neutral-300 px-4 py-3 rounded-2xl text-sm text-neutral-900 placeholder-neutral-400 focus:outline-none focus:border-amber-700 shadow-sm"
+                    />
+                  </div>
                 </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <div>
+                    <label className="block text-xs font-medium text-neutral-700 mb-1.5">Website or Instagram Handle</label>
+                    <input 
+                      type="text" 
+                      value={contactForm.websiteOrSocial}
+                      onChange={(e) => setContactForm({ ...contactForm, websiteOrSocial: e.target.value })}
+                      placeholder="https://... or @yourbrand" 
+                      className="w-full bg-white border border-neutral-300 px-4 py-3 rounded-2xl text-sm text-neutral-900 placeholder-neutral-400 focus:outline-none focus:border-amber-700 shadow-sm"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-xs font-medium text-neutral-700 mb-1.5">Industry / Category</label>
+                    <select
+                      value={contactForm.industry}
+                      onChange={(e) => setContactForm({ ...contactForm, industry: e.target.value })}
+                      className="w-full bg-white border border-neutral-300 px-4 py-3 rounded-2xl text-sm text-neutral-900 focus:outline-none focus:border-amber-700 shadow-sm"
+                    >
+                      <option value="">Select industry</option>
+                      <option value="Food & Beverage / Café">Food & Beverage / Café</option>
+                      <option value="Fashion & Lifestyle">Fashion & Lifestyle</option>
+                      <option value="D2C / E-commerce">D2C / E-commerce</option>
+                      <option value="Tech / SaaS">Tech / SaaS</option>
+                      <option value="Beauty & Wellness">Beauty & Wellness</option>
+                      <option value="Real Estate / Hospitality">Real Estate / Hospitality</option>
+                      <option value="Other">Other</option>
+                    </select>
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                  <div>
+                    <label className="block text-xs font-medium text-neutral-700 mb-1.5">Primary Goal</label>
+                    <select
+                      value={contactForm.serviceInterest}
+                      onChange={(e) => setContactForm({ ...contactForm, serviceInterest: e.target.value })}
+                      className="w-full bg-white border border-neutral-300 px-3 py-3 rounded-2xl text-xs text-neutral-900 focus:outline-none focus:border-amber-700 shadow-sm"
+                    >
+                      <option value="">Select goal</option>
+                      <option value="Brand Identity & PR">Brand Identity & PR</option>
+                      <option value="Social Media Management">Social Management</option>
+                      <option value="Creative Production">Creative Production</option>
+                      <option value="Full Launch Campaign">Full Launch Campaign</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label className="block text-xs font-medium text-neutral-700 mb-1.5">Budget / Package</label>
+                    <select
+                      value={contactForm.budgetRange}
+                      onChange={(e) => setContactForm({ ...contactForm, budgetRange: e.target.value })}
+                      className="w-full bg-white border border-neutral-300 px-3 py-3 rounded-2xl text-xs tabular-nums text-neutral-900 focus:outline-none focus:border-amber-700 shadow-sm"
+                    >
+                      <option value="">Select budget</option>
+                      <option value="Basic - ₹15,000">Basic (₹15,000)</option>
+                      <option value="Standard - ₹40,000">Standard (₹40,000)</option>
+                      <option value="Premium - ₹60,000">Premium (₹60,000)</option>
+                      <option value="Custom Retainer">Custom Retainer</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label className="block text-xs font-medium text-neutral-700 mb-1.5">Launch Timeline</label>
+                    <select
+                      value={contactForm.targetLaunchDate}
+                      onChange={(e) => setContactForm({ ...contactForm, targetLaunchDate: e.target.value })}
+                      className="w-full bg-white border border-neutral-300 px-3 py-3 rounded-2xl text-xs text-neutral-900 focus:outline-none focus:border-amber-700 shadow-sm"
+                    >
+                      <option value="">Select timeline</option>
+                      <option value="Immediately">Immediately</option>
+                      <option value="Within 2 weeks">Within 2 weeks</option>
+                      <option value="Next month">Next month</option>
+                      <option value="Flexible">Flexible</option>
+                    </select>
+                  </div>
+                </div>
+
                 <div>
-                  <label className="block text-xs font-medium text-neutral-700 mb-1.5">Audience & Preferred Launch Date</label>
+                  <label className="block text-xs font-medium text-neutral-700 mb-1.5">Target Audience & Campaign Details *</label>
                   <textarea 
                     rows={3}
                     required
                     value={contactForm.message}
                     onChange={(e) => setContactForm({ ...contactForm, message: e.target.value })}
-                    placeholder="Who do you want to reach and when?" 
-                    className="w-full bg-white border border-neutral-300 px-4 py-3.5 rounded-2xl text-sm text-neutral-900 placeholder-neutral-400 focus:outline-none focus:border-amber-700 resize-none shadow-sm"
+                    placeholder="Tell us about your product/service, target audience, and what you want to achieve." 
+                    className="w-full bg-white border border-neutral-300 px-4 py-3 rounded-2xl text-sm text-neutral-900 placeholder-neutral-400 focus:outline-none focus:border-amber-700 resize-none shadow-sm"
                   ></textarea>
                 </div>
                 {submitError && (
