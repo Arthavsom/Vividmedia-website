@@ -5,6 +5,7 @@
 
 import React, { useState } from 'react';
 import ScrollAnimation from './components/ScrollAnimation';
+import { CountrySelect, PhoneCodeSelect } from './components/CountrySelectors';
 import { supabase } from './lib/supabase';
 import { 
   Search, 
@@ -39,9 +40,11 @@ export default function App() {
   const [searchQuery, setSearchQuery] = useState('');
   const initialContactForm = {
     name: '',
+    phoneCode: '+91',
     phone: '',
     email: '',
     companyName: '',
+    country: 'India',
     websiteOrSocial: '',
     industry: '',
     serviceInterest: '',
@@ -80,9 +83,10 @@ export default function App() {
 
     const { error } = await supabase.from('inquiries').insert({
       name: contactForm.name.trim(),
-      phone: contactForm.phone.trim() || null,
+      phone: contactForm.phone.trim() ? `${contactForm.phoneCode} ${contactForm.phone.trim()}` : null,
       contact: contactForm.email.trim(),
       company_name: contactForm.companyName.trim() || null,
+      country: contactForm.country || null,
       website_or_social: contactForm.websiteOrSocial.trim() || null,
       industry: contactForm.industry || null,
       service_interest: contactForm.serviceInterest || null,
@@ -1108,14 +1112,20 @@ export default function App() {
                   </div>
                   <div>
                     <label className="block text-xs font-medium text-neutral-700 mb-1.5">Phone / WhatsApp Number *</label>
-                    <input 
-                      type="tel" 
-                      required
-                      value={contactForm.phone}
-                      onChange={(e) => setContactForm({ ...contactForm, phone: e.target.value })}
-                      placeholder="e.g. +91 98765 43210" 
-                      className="w-full bg-white border border-neutral-300 px-4 py-3 rounded-2xl text-sm tabular-nums text-neutral-900 placeholder-neutral-400 focus:outline-none focus:border-amber-700 shadow-sm"
-                    />
+                    <div className="flex gap-2">
+                      <PhoneCodeSelect
+                        value={contactForm.phoneCode}
+                        onChange={(dialCode) => setContactForm({ ...contactForm, phoneCode: dialCode })}
+                      />
+                      <input 
+                        type="tel" 
+                        required
+                        value={contactForm.phone}
+                        onChange={(e) => setContactForm({ ...contactForm, phone: e.target.value })}
+                        placeholder="98765 43210" 
+                        className="w-full bg-white border border-neutral-300 px-4 py-3 rounded-2xl text-sm tabular-nums text-neutral-900 placeholder-neutral-400 focus:outline-none focus:border-amber-700 shadow-sm"
+                      />
+                    </div>
                   </div>
                 </div>
 
@@ -1146,6 +1156,13 @@ export default function App() {
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div>
+                    <label className="block text-xs font-medium text-neutral-700 mb-1.5">Country *</label>
+                    <CountrySelect
+                      value={contactForm.country}
+                      onChange={(country) => setContactForm({ ...contactForm, country })}
+                    />
+                  </div>
+                  <div>
                     <label className="block text-xs font-medium text-neutral-700 mb-1.5">Website or Instagram Handle</label>
                     <input 
                       type="text" 
@@ -1155,23 +1172,24 @@ export default function App() {
                       className="w-full bg-white border border-neutral-300 px-4 py-3 rounded-2xl text-sm text-neutral-900 placeholder-neutral-400 focus:outline-none focus:border-amber-700 shadow-sm"
                     />
                   </div>
-                  <div>
-                    <label className="block text-xs font-medium text-neutral-700 mb-1.5">Industry / Category</label>
-                    <select
-                      value={contactForm.industry}
-                      onChange={(e) => setContactForm({ ...contactForm, industry: e.target.value })}
-                      className="w-full bg-white border border-neutral-300 px-4 py-3 rounded-2xl text-sm text-neutral-900 focus:outline-none focus:border-amber-700 shadow-sm"
-                    >
-                      <option value="">Select industry</option>
-                      <option value="Food & Beverage / Café">Food & Beverage / Café</option>
-                      <option value="Fashion & Lifestyle">Fashion & Lifestyle</option>
-                      <option value="D2C / E-commerce">D2C / E-commerce</option>
-                      <option value="Tech / SaaS">Tech / SaaS</option>
-                      <option value="Beauty & Wellness">Beauty & Wellness</option>
-                      <option value="Real Estate / Hospitality">Real Estate / Hospitality</option>
-                      <option value="Other">Other</option>
-                    </select>
-                  </div>
+                </div>
+
+                <div>
+                  <label className="block text-xs font-medium text-neutral-700 mb-1.5">Industry / Category</label>
+                  <select
+                    value={contactForm.industry}
+                    onChange={(e) => setContactForm({ ...contactForm, industry: e.target.value })}
+                    className="w-full bg-white border border-neutral-300 px-4 py-3 rounded-2xl text-sm text-neutral-900 focus:outline-none focus:border-amber-700 shadow-sm"
+                  >
+                    <option value="">Select industry</option>
+                    <option value="Food & Beverage / Café">Food & Beverage / Café</option>
+                    <option value="Fashion & Lifestyle">Fashion & Lifestyle</option>
+                    <option value="D2C / E-commerce">D2C / E-commerce</option>
+                    <option value="Tech / SaaS">Tech / SaaS</option>
+                    <option value="Beauty & Wellness">Beauty & Wellness</option>
+                    <option value="Real Estate / Hospitality">Real Estate / Hospitality</option>
+                    <option value="Other">Other</option>
+                  </select>
                 </div>
 
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
